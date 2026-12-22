@@ -1,0 +1,38 @@
+name: Verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: portal_test
+          POSTGRES_USER: portal
+          POSTGRES_PASSWORD: portal_local
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portal -d portal_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B -ntp clean verify
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/portal_test
+      - run: docker compose up --build -d
+      - run: |
+          curl -fsS --retry 30 --retry-delay 3 --retry-all-errors http://localhost:9090/v3/api-docs -o api.json
+          curl -fsS http://localhost:9090/api/articles
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
