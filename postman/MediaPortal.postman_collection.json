@@ -1,0 +1,747 @@
+{
+  "info": {
+    "name": "Медиапортал • CRUD",
+    "description": "Запускайте коллекцию целиком по порядку. Созданные материалы удаляются в конце сценариев.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9090"
+    }
+  ],
+  "item": [
+    {
+      "name": "Статьи",
+      "item": [
+        {
+          "name": "Создать",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/articles",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Как записать интервью\",\n  \"body\": \"Начните с проверки микрофона.\",\n  \"author\": \"Анна Орлова\",\n  \"publicationDate\": \"2025-03-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"articleId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/articles",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Запись в списке\", () => pm.expect(pm.response.json().some(x => x.id == pm.collectionVariables.get(\"articleId\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "По ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/articles/{{articleId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/articles/{{articleId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Новая редакция\",\n  \"body\": \"Начните с проверки микрофона.\",\n  \"author\": \"Анна Орлова\",\n  \"publicationDate\": \"2025-03-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Заголовок изменён\", () => pm.expect(pm.response.json().title).to.eql(\"Новая редакция\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/articles/{{articleId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "После удаления",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/articles/{{articleId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Пустой заголовок",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/articles",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"body\": \"Начните с проверки микрофона.\",\n  \"author\": \"Анна Орлова\",\n  \"publicationDate\": \"2025-03-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Видео",
+      "item": [
+        {
+          "name": "Создать",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/videos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"В студии\",\n  \"url\": \"https://example.org/studio.mp4\",\n  \"durationSeconds\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"videoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/videos",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Запись в списке\", () => pm.expect(pm.response.json().some(x => x.id == pm.collectionVariables.get(\"videoId\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "По ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/videos/{{videoId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/videos/{{videoId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Новая редакция\",\n  \"url\": \"https://example.org/studio.mp4\",\n  \"durationSeconds\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Заголовок изменён\", () => pm.expect(pm.response.json().title).to.eql(\"Новая редакция\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удалить",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/videos/{{videoId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "После удаления",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/videos/{{videoId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Пустой заголовок",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/videos",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"url\": \"https://example.org/studio.mp4\",\n  \"durationSeconds\": 120\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Подкасты и эпизоды",
+      "item": [
+        {
+          "name": "Создать",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/podcasts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"За кадром\",\n  \"episodes\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"podcastId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/podcasts",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Запись в списке\", () => pm.expect(pm.response.json().some(x => x.id == pm.collectionVariables.get(\"podcastId\"))).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "По ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Обновить",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Новая редакция\",\n  \"episodes\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Заголовок изменён\", () => pm.expect(pm.response.json().title).to.eql(\"Новая редакция\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Эпизоды",
+          "item": [
+            {
+              "name": "Создать",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/podcasts/{{podcastId}}/episodes",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": 1,\n  \"title\": \"Пилот\",\n  \"audioUrl\": \"https://example.org/pilot.mp3\",\n  \"durationSeconds\": 180\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                      "pm.collectionVariables.set(\"episodeId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Список",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/podcasts/{{podcastId}}/episodes",
+                "header": []
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Запись в списке\", () => pm.expect(pm.response.json().some(x => x.id == pm.collectionVariables.get(\"episodeId\"))).to.be.true);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "По ID",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/podcasts/{{podcastId}}/episodes/{{episodeId}}",
+                "header": []
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Обновить",
+              "request": {
+                "method": "PUT",
+                "url": "{{baseUrl}}/api/podcasts/{{podcastId}}/episodes/{{episodeId}}",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": 1,\n  \"title\": \"Новая редакция\",\n  \"audioUrl\": \"https://example.org/pilot.mp3\",\n  \"durationSeconds\": 180\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                      "pm.test(\"Заголовок изменён\", () => pm.expect(pm.response.json().title).to.eql(\"Новая редакция\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Удалить",
+              "request": {
+                "method": "DELETE",
+                "url": "{{baseUrl}}/api/podcasts/{{podcastId}}/episodes/{{episodeId}}",
+                "header": []
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "После удаления",
+              "request": {
+                "method": "GET",
+                "url": "{{baseUrl}}/api/podcasts/{{podcastId}}/episodes/{{episodeId}}",
+                "header": []
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Пустой заголовок",
+              "request": {
+                "method": "POST",
+                "url": "{{baseUrl}}/api/podcasts/{{podcastId}}/episodes",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"number\": 1,\n  \"title\": \"\",\n  \"audioUrl\": \"https://example.org/pilot.mp3\",\n  \"durationSeconds\": 180\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Удалить",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "После удаления",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/podcasts/{{podcastId}}",
+            "header": []
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Пустой заголовок",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/podcasts",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"episodes\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
